@@ -6,3 +6,15 @@ type: software
 authors:
   - name: mixture of elastic loops contributors
 license: Apache-2.0
+preferred-citation:
+  type: report
+  title: MoEL Mixture of Elastic Loops
+  authors:
+    - family-names: Ehlers
+      given-names: Dan
+      orcid: https://orcid.org/0000-0002-0434-8093
+  year: 2026
+  institution:
+    name: Zenodo
+  doi: 10.5281/zenodo.25202892
+  url: https://zenodo.org/records/25202892
