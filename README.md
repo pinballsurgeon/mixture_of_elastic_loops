@@ -1,10 +1,34 @@
-# Mixture of Elastic Loops
+# mixture of elastic loops
 
-MoEL is a research prototype for combining Transformer attention with recurrent, communicating MLP loops. The default model has 3,284 parameters. It takes 12 scalar features arranged as three tokens and predicts eight values. The included checkpoint was trained on a synthetic ordered-composition task.
+`moel` is a small transformer-backed regression model with recurrent, communicating mlp branches. the reference backend runs on standard python. the optional pytorch backend trains the same model and exports checkpoints both backends can read.
 
-## Install and predict
+## architecture
 
-From this repository, with Python 3.11 or newer:
+```mermaid
+flowchart LR
+    X["input tokens"] --> A["self-attention + feed-forward"]
+    A --> E["encoded input"]
+    E --> S["initial loop states"]
+    E --> R["router"]
+    E --> G["output gates"]
+    R --> L["three rounds of message exchange and loop updates"]
+    S --> L
+    L --> M["weighted sum"]
+    G --> M
+    M --> O["shared linear readout"]
+```
+
+the default model takes 12 scalars as three tokens and predicts eight values. it has two attention heads, three loops with hidden widths of 8, 16 and 32, and 3,284 trainable parameters. routing and gate weights depend on the input. each loop runs all three rounds.
+
+| epoch 291 · two context signals | epoch 500 · four signals and scaling |
+| --- | --- |
+| ![training visualization at epoch 291](docs/images/epoch-291.png) | ![training visualization at epoch 500](docs/images/epoch-500.png) |
+
+frames from the white-background research film. each loop's displayed share is the norm of its gated contribution to the shared readout, divided by the sum of the three norms. the figure shows the historical run. the included checkpoint comes from the separate run described below.
+
+## install and predict
+
+from the repository root, with python 3.11 or newer:
 
 ```sh
 python -m pip install .
@@ -12,26 +36,24 @@ python examples/predict.py
 python examples/predict.py --trace
 ```
 
-The reference backend has zero runtime dependencies. A source build uses setuptools. The example checkpoint ships with the repository and runs locally.
-
 ```python
 from moel import ElasticLoopModel
 
 model = ElasticLoopModel.from_checkpoint("examples/ordered-model.json")
-batch = [[0.1] * 12]
+batch = [[0.1] * model.config.inputs]
 predictions = model.predict(batch)
 trace = model.trace(batch, examples=[0])
 ```
 
-## Train and integrate
+the checkpoint is included in the source repository. inference uses local files and has zero runtime dependencies. a source build uses setuptools.
+
+## fit and export
 
 ```sh
 python -m pip install ".[torch]"
 python examples/train_synthetic.py smoke.checkpoint.json
 python examples/predict.py smoke.checkpoint.json
 ```
-
-To reproduce the included checkpoint's training protocol, pass `--epochs-per-phase 100 --updates-per-epoch 16` to the trainer. The default invocation is a short integration run.
 
 ```python
 import torch
@@ -41,14 +63,30 @@ from moel.torch_backend import ElasticLoopModel
 model = ElasticLoopModel(ModelConfig())
 inputs = torch.randn(64, model.config.inputs)
 targets = (inputs[:, :8] + inputs[:, 8:].mean(dim=1, keepdim=True)).tanh()
-loss_history = model.fit(inputs, targets, epochs=10, batch_size=16)
+
+losses = model.fit(inputs, targets, epochs=10, batch_size=16)
 predictions = model.predict(inputs)
 model.save_checkpoint("model.checkpoint.json")
 ```
 
-The torch backend is an ordinary `torch.nn.Module`. Call `model(inputs)` in a custom training loop, or use `fit` for in-memory regression data. Move the model to the desired device and use input and target tensors with the same device and dtype. Its `predict` and `trace` methods disable gradient recording. The reference implementation uses Python sequences and is intended for small models, inspection, and portable integration.
+use `model(inputs)` in a standard pytorch training loop. inputs and targets match the model's dtype and device. use `named_parameters()` to build optimizer groups and the checkpoint to transfer trained weights to the reference backend.
 
-- [Architecture, API, checkpoint and trace schema](docs/architecture.md)
-- [Prototype audit and evidence](docs/evidence.md)
-- [Model card](docs/model-card.md)
-- [Apache License 2.0](LICENSE)
+## full training run
+
+```sh
+python examples/train_synthetic.py ordered.checkpoint.json \
+  --config examples/ordered-config.json \
+  --seed 42107 --epochs-per-phase 100 --updates-per-epoch 16 --batch-size 128 \
+  --learning-rates 0.00075 0.000375 0.000375 0.00075 \
+  --betas 0.9 0.999 --adam-eps 1e-8 --weight-decay 0
+```
+
+this runs five curriculum phases for 8,000 updates. the trainer selects a checkpoint by validation nmse in the last phase and writes a json manifest with the resolved settings and held-out scores. the included run scored **0.08434** on standard inputs and **0.12030** at 1.5× state scale. both scores come from one synthetic teacher and seed. [run manifest](examples/ordered-model.json.manifest.json)
+
+## reference
+
+- [model configuration, ranges, masks, and checkpoint format](docs/architecture.md)
+- [training arguments, ranges, and curriculum](docs/training.md)
+- [checkpoint model card](docs/model-card.md)
+- [historical run and parity checks](docs/evidence.md)
+- [apache-2.0 license](LICENSE)

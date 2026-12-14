@@ -1,9 +1,11 @@
-# Changelog
+# changelog
 
-## Unreleased
+## unreleased
 
-Added the PyTorch in-memory regression fit API and a custom-configuration train, trace, and export test.
+documented the full training command, model and trainer ranges, and film frames. the synthetic trainer accepts a model configuration and explicit adam settings.
+
+added the pytorch in-memory regression fit api and a custom-configuration train, trace, and export test.
 
 ## 0.1.0
 
-Initial research prototype with dependency-free Python inference, an optional PyTorch backend, bounded JSON checkpoints, opt-in traces, and a reproducible synthetic smoke example.
+initial research prototype with dependency-free python inference, an optional pytorch backend, bounded json checkpoints, opt-in traces, and a reproducible synthetic smoke example.

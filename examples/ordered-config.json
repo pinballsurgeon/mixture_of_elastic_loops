@@ -1,0 +1,14 @@
+{
+  "tokens": 3,
+  "features": 4,
+  "width": 12,
+  "heads": 2,
+  "feedforward": 24,
+  "loop_widths": [8, 16, 32],
+  "rounds": 3,
+  "outputs": 8,
+  "message_scale": 0.35,
+  "update_scale": 0.4,
+  "gate_prior": 0.05,
+  "norm_epsilon": 0.00001
+}
