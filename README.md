@@ -89,4 +89,5 @@ this runs five curriculum phases for 8,000 updates. the trainer selects a checkp
 - [training arguments, ranges, and curriculum](docs/training.md)
 - [checkpoint model card](docs/model-card.md)
 - [historical run and parity checks](docs/evidence.md)
+- [research report and reproducibility artifacts](research/README.md)
 - [apache-2.0 license](LICENSE)

@@ -1,0 +1,4 @@
+rounds,batch,saved_tensor_events,saved_tensor_payload_sum_bytes
+1,32,58,120192
+3,32,92,180352
+6,32,143,270592

@@ -1,0 +1,23 @@
+{
+  "title": "mixture of elastic loops: fixed-depth recurrent routing, learning, and compute-memory tradeoffs",
+  "upload_type": "publication",
+  "publication_type": "technicalnote",
+  "version": "0.1",
+  "language": "eng",
+  "access_right": "open",
+  "communities": [{"identifier": "complex_structures"}],
+  "description": "<p>Technical report and reproducibility artifacts for the released transformer-backed mixture of elastic loops vector regressor. The archive includes a cost model, CPU timing samples, autograd tensor-save measurements, checkpoint interventions, a paired synthetic training study, and a protocol for physical energy measurements.</p>",
+  "keywords": ["recurrent computation", "transformer attention", "synthetic regression", "compute and memory", "reproducible research"],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/pinballsurgeon/mixture_of_elastic_loops/tree/bd4ff5f31f5a205949be39f1b9d246cab77e4fab",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.48550/arXiv.2611.34923",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ]
+}
