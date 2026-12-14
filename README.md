@@ -2,6 +2,8 @@
 
 `moel` is a small transformer-backed regression model with recurrent, communicating mlp branches. the reference backend runs on standard python. the optional pytorch backend trains the same model and exports checkpoints both backends can read.
 
+[publication and artifacts on zenodo](https://doi.org/10.5281/zenodo.25202892)
+
 ## architecture
 
 ```mermaid
@@ -91,3 +93,7 @@ this runs five curriculum phases for 8,000 updates. the trainer selects a checkp
 - [historical run and parity checks](docs/evidence.md)
 - [research report and reproducibility artifacts](research/README.md)
 - [apache-2.0 license](LICENSE)
+
+## citation
+
+Ehlers, Dan (2026). *MoEL Mixture of Elastic Loops*. Zenodo. [10.5281/zenodo.25202892](https://doi.org/10.5281/zenodo.25202892)
