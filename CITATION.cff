@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: Cite the software version used in your work.
+title: Mixture of Elastic Loops
+version: 0.1.0
+type: software
+authors:
+  - name: Mixture of Elastic Loops contributors
+license: Apache-2.0

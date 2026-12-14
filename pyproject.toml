@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moel"
+version = "0.1.0"
+description = "Transformer-backed Mixture of Elastic Loops research prototype"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.optional-dependencies]
+torch = ["torch>=2.5,<3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
