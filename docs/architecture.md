@@ -6,7 +6,28 @@ A learned embedding and position table feed pre-normalized self-attention. A res
 
 The default uses width 12, two heads, a width-24 feed-forward block, loop MLP widths 8/16/32, three rounds, message scale 0.35, update scale 0.4, and a gate prior of 0.05. ModelConfig validates these dimensions and limits the total to 250,000 parameters. Normalization is LayerNorm, positions are learned, activation and residual rules are fixed, and dropout is zero in this first schema.
 
+| ModelConfig field | Default | Controls |
+|---|---:|---|
+| tokens | 3 | Number of input tokens |
+| features | 4 | Scalars per token |
+| width | 12 | Attention embedding width |
+| heads | 2 | Equal-width attention heads |
+| feedforward | 24 | Transformer feed-forward hidden width |
+| loop_widths | (8, 16, 32) | Number of branches and each branch's MLP hidden width |
+| rounds | 3 | Synchronized loop updates |
+| outputs | 8 | Output dimension |
+| message_scale | 0.35 | Scale on routed messages before the branch MLP |
+| update_scale | 0.4 | Scale on loop residual updates |
+| gate_prior | 0.05 | Uniform share of the gate mixture |
+| norm_epsilon | 1e-5 | LayerNorm variance offset |
+
+Use `config.inputs` for the flat input width, `config.parameter_shapes()` for parameter names and shapes, and `model.named_parameters()` for trainable PyTorch tensors. The checkpoint records every configuration field, including defaults.
+
 Elasticity comes from changes in attention, messages, gates, and output contributions. Every loop executes every configured round. The shared linear head supplies the output bias once.
+
+## Fitting
+
+The PyTorch convenience method `fit(inputs, targets, mask=None)` accepts targets of shape [batch, outputs]. It defaults to one epoch, batch size 128, shuffled batches, mean squared error, and a new Adam optimizer with PyTorch's defaults. Pass an optimizer to control learning rates or retain optimizer state across calls. Pass a scalar batch-mean loss function for other objectives and an optional device-matched generator for repeatable shuffling. The method returns one sample-weighted loss per epoch and restores the previous training mode. For data loaders, schedulers, mixed precision, or streaming training, use the standard PyTorch forward and optimizer APIs.
 
 ## Tracing
 

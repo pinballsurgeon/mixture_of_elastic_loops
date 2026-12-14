@@ -8,7 +8,7 @@ from moel import ElasticLoopModel
 parser = argparse.ArgumentParser(description="Run standard-library MoEL inference")
 parser.add_argument(
     "checkpoint", type=Path, nargs="?",
-    default=Path(__file__).with_name("smoke-model.json"),
+    default=Path(__file__).with_name("ordered-model.json"),
 )
 parser.add_argument("--trace", action="store_true")
 args = parser.parse_args()

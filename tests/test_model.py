@@ -7,7 +7,7 @@ import unittest
 from moel import ElasticLoopModel, ModelConfig
 
 
-CHECKPOINT = Path(__file__).resolve().parents[1] / "examples" / "smoke-model.json"
+CHECKPOINT = Path(__file__).resolve().parents[1] / "examples" / "ordered-model.json"
 
 
 class ReferenceTests(unittest.TestCase):
@@ -57,6 +57,42 @@ class ReferenceTests(unittest.TestCase):
 
 @unittest.skipUnless(importlib.util.find_spec("torch"), "optional torch backend")
 class TorchTests(unittest.TestCase):
+    def test_fit_custom_model_and_export(self):
+        import torch
+        from moel.torch_backend import ElasticLoopModel as TorchModel
+
+        torch.set_num_threads(1)
+        torch.manual_seed(23)
+        config = ModelConfig(tokens=4, features=2, width=8, heads=4, feedforward=13,
+                             loop_widths=(3, 7), rounds=2, outputs=2, message_scale=0.2,
+                             update_scale=0.6, gate_prior=0.1, norm_epsilon=1e-4)
+        model = TorchModel(config).eval()
+        inputs = torch.randn(64, config.inputs)
+        mask = torch.tensor([[True, False, True, True]] * len(inputs))
+        targets = torch.stack((inputs[:, 0] + inputs[:, 4], inputs[:, 1] - inputs[:, 6]), dim=-1)
+        optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
+        with torch.no_grad():
+            history = model.fit(inputs, targets, mask=mask, epochs=16, batch_size=13,
+                                optimizer=optimizer, generator=torch.Generator().manual_seed(11))
+        self.assertFalse(model.training)
+        self.assertLess(history[-1], history[0] / 5)
+        self.assertEqual(len(history), 16)
+        self.assertEqual(sum(p.numel() for p in model.parameters()), config.parameter_count)
+        self.assertEqual(set(dict(model.named_parameters())), set(config.parameter_shapes()))
+        named = dict(model.named_parameters())
+        for name in ("att.in_proj_weight", "gate.weight", "route.weight", "up.1.weight"):
+            self.assertGreater(named[name].grad.abs().sum().item(), 0)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trained.json"
+            model.save_checkpoint(path)
+            reference = ElasticLoopModel.from_checkpoint(path)
+            self.assertEqual(reference.config, config)
+            expected = reference.predict(inputs.tolist(), mask=mask.tolist())
+            torch.testing.assert_close(model.predict(inputs, mask=mask), torch.tensor(expected))
+            trace = reference.trace(inputs.tolist(), mask=mask.tolist())[0]
+            self.assertEqual(len(trace["attention"]), config.heads)
+            self.assertEqual(len(trace["loop_states"]), config.rounds)
+
     def test_parity_and_round_trip(self):
         import torch
         from moel.torch_backend import ElasticLoopModel as TorchModel

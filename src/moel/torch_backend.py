@@ -52,6 +52,42 @@ class ElasticLoopModel(nn.Module):
         self._validate(batch, mask)
         return self._forward(batch, mask, False)
 
+    @torch.enable_grad()
+    def fit(self, batch, targets, *, mask=None, epochs=1, batch_size=128,
+            optimizer=None, loss_fn=None, shuffle=True, generator=None):
+        """Fit on in-memory tensors and return one sample-weighted loss per epoch."""
+        self._validate(batch, mask)
+        if (not isinstance(targets, torch.Tensor) or targets.shape != (len(batch), self.config.outputs)
+                or targets.device != batch.device or targets.dtype != batch.dtype
+                or not bool(targets.isfinite().all())):
+            raise ValueError("targets must be finite and match [batch, outputs], input dtype, and input device")
+        for name, value in (("epochs", epochs), ("batch_size", batch_size)):
+            if type(value) is not int or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        optimizer = torch.optim.Adam(self.parameters()) if optimizer is None else optimizer
+        loss_fn = nn.functional.mse_loss if loss_fn is None else loss_fn
+        history = []
+        was_training = self.training
+        self.train()
+        try:
+            for _ in range(epochs):
+                indices = (torch.randperm(len(batch), device=batch.device, generator=generator)
+                           if shuffle else torch.arange(len(batch), device=batch.device))
+                total = 0.0
+                for rows in indices.split(batch_size):
+                    optimizer.zero_grad(set_to_none=True)
+                    prediction = self(batch[rows], mask=mask[rows] if mask is not None else None)
+                    loss = loss_fn(prediction, targets[rows])
+                    if not isinstance(loss, torch.Tensor) or loss.ndim != 0 or not bool(loss.isfinite()):
+                        raise ValueError("loss_fn must return a finite scalar tensor")
+                    loss.backward()
+                    optimizer.step()
+                    total += loss.detach().item() * len(rows)
+                history.append(total / len(batch))
+        finally:
+            self.train(was_training)
+        return history
+
     @torch.no_grad()
     def predict(self, batch, *, mask=None):
         return self(batch, mask=mask)
