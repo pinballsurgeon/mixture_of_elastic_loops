@@ -117,9 +117,8 @@ class ElasticLoopModel(nn.Module):
         ):
             raise ValueError("mask must be a boolean tensor on the input device with a visible token per example")
 
-    def _forward(self, batch, mask, trace):
+    def _encode(self, batch, mask, trace):
         config = self.config
-        count = len(config.loop_widths)
         tokens = batch.reshape(-1, config.tokens, config.features)
         if mask is not None:
             tokens = tokens.masked_fill(~mask.unsqueeze(-1), 0)
@@ -135,7 +134,12 @@ class ElasticLoopModel(nn.Module):
             projected = projected.masked_fill(~mask.unsqueeze(-1), 0)
             if trace:
                 attention = attention.masked_fill(~mask[:, None, :, None], 0)
-        encoded = (tokens + projected).flatten(1)
+        return (tokens + projected).flatten(1), attention
+
+    def _forward(self, batch, mask, trace):
+        config = self.config
+        count = len(config.loop_widths)
+        encoded, attention = self._encode(batch, mask, trace)
         states = self.enc(encoded).tanh().unsqueeze(1).expand(-1, count, -1)
         routing = self.route(encoded).reshape(-1, count, count).softmax(dim=-1)
         gates = (1 - config.gate_prior) * self.gate(encoded).softmax(dim=-1) + config.gate_prior / count

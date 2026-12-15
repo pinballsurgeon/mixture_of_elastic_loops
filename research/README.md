@@ -2,6 +2,8 @@
 
 this technical report studies the transformer-backed vector model released in `moel` 0.1.0. it covers arithmetic, memory, cpu latency, training, and fixed-checkpoint interventions. the source revision underlying the analysis is `bd4ff5f31f5a205949be39f1b9d246cab77e4fab`. the checkpoint and its training manifest are in the parent repository's `examples` directory.
 
+the [elastic scheduling follow-up](elastic-schedule.md) covers task-conditioned widths, rounds, connectivity, and optimizer rates. it includes a fine-tuned checkpoint and a runnable demo.
+
 | artifact | contents |
 |---|---|
 | [paper.pdf](paper.pdf) and [paper.md](paper.md) | technical report and source |

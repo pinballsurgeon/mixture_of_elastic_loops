@@ -1,0 +1,149 @@
+{
+  "source_checkpoint_sha256": "dd355079ca2e76fcee75b6bbaa42c460fed1802acc4a32150622e49efb8ff3b2",
+  "torch": "2.15.0+cpu",
+  "cpu_threads": 1,
+  "updates": 300,
+  "seeds": [
+    42107,
+    42108,
+    42109
+  ],
+  "batch_size": 128,
+  "validation_size": 1024,
+  "test_size": 4096,
+  "single_tier_training_batches": false,
+  "cue_index": -1,
+  "thresholds": [],
+  "schedules": [
+    {
+      "widths": [
+        4,
+        8,
+        12
+      ],
+      "rounds": [
+        3,
+        3,
+        3
+      ],
+      "senders": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "seed": 42107,
+      "condition": "fixed_mac_matched",
+      "test": {
+        "nmse": 0.2449887990951538,
+        "tier_nmse": {
+          "0": 0.4145580530166626,
+          "1": 0.1542123258113861,
+          "2": 0.20767198503017426
+        },
+        "mean_macs": 6432.0
+      },
+      "initial_validation": {
+        "nmse": 1.0343326330184937,
+        "tier_nmse": {
+          "0": 1.9173169136047363,
+          "1": 1.4280025959014893,
+          "2": 0.5048544406890869
+        },
+        "mean_macs": 6432.0
+      },
+      "selected_validation_nmse": 0.25326815247535706,
+      "selected_update": 300,
+      "rates": [
+        0.00075,
+        0.000375,
+        0.000375,
+        0.00075
+      ],
+      "rates_by_tier": null,
+      "median_cpu_ms_batch1": 1.8097,
+      "median_cpu_ms_batch128": 2.5340499999999997
+    },
+    {
+      "seed": 42108,
+      "condition": "fixed_mac_matched",
+      "test": {
+        "nmse": 0.5226483345031738,
+        "tier_nmse": {
+          "0": 0.6804507970809937,
+          "1": 0.3569743037223816,
+          "2": 0.5225537419319153
+        },
+        "mean_macs": 6432.0
+      },
+      "initial_validation": {
+        "nmse": 1.8746042251586914,
+        "tier_nmse": {
+          "0": 2.1165308952331543,
+          "1": 2.640744209289551,
+          "2": 1.6168450117111206
+        },
+        "mean_macs": 6432.0
+      },
+      "selected_validation_nmse": 0.5169797539710999,
+      "selected_update": 300,
+      "rates": [
+        0.00075,
+        0.000375,
+        0.000375,
+        0.00075
+      ],
+      "rates_by_tier": null,
+      "median_cpu_ms_batch1": 2.70145,
+      "median_cpu_ms_batch128": 3.2758
+    },
+    {
+      "seed": 42109,
+      "condition": "fixed_mac_matched",
+      "test": {
+        "nmse": 0.5303268432617188,
+        "tier_nmse": {
+          "0": 0.6851059794425964,
+          "1": 0.4576842784881592,
+          "2": 0.5031108856201172
+        },
+        "mean_macs": 6432.0
+      },
+      "initial_validation": {
+        "nmse": 1.6881061792373657,
+        "tier_nmse": {
+          "0": 1.9853286743164062,
+          "1": 2.7726147174835205,
+          "2": 1.3815593719482422
+        },
+        "mean_macs": 6432.0
+      },
+      "selected_validation_nmse": 0.5272033214569092,
+      "selected_update": 300,
+      "rates": [
+        0.00075,
+        0.000375,
+        0.000375,
+        0.00075
+      ],
+      "rates_by_tier": null,
+      "median_cpu_ms_batch1": 1.83215,
+      "median_cpu_ms_batch128": 2.7123
+    }
+  ]
+}
