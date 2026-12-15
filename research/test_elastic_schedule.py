@@ -23,6 +23,11 @@ class ElasticScheduleTests(unittest.TestCase):
             torch.testing.assert_close(self.model(self.batch, forced_schedule=2), expected)
         self.assertEqual(SCHEDULES[2].macs(self.backbone.config), 8736)
 
+    def test_old_install_reports_editable_install_command(self):
+        self.backbone._encode = None
+        with self.assertRaisesRegex(RuntimeError, r"python -m pip install -e"):
+            ElasticScheduleModel(self.backbone)
+
     def test_mixed_batch_uses_task_conditioned_schedule(self):
         with torch.no_grad():
             self.assertEqual(self.model.schedule_ids(self.batch).tolist(), [0, 1, 2])

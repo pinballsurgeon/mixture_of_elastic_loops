@@ -49,6 +49,8 @@ class ElasticScheduleModel(nn.Module):
 
     def __init__(self, backbone: ElasticLoopModel, schedules=SCHEDULES, *, cue_index=-1, thresholds=(-0.4, 0.4)):
         super().__init__()
+        if not callable(getattr(backbone, "_encode", None)):
+            raise RuntimeError('the elastic demo needs moel from this checkout. run python -m pip install -e ".[torch]" from the repository root')
         self.backbone = backbone
         self.schedules = tuple(schedules)
         self.cue_index = cue_index

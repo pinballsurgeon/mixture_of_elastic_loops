@@ -34,9 +34,10 @@ the task-scaled rates produced 0.58050 mean test nmse, compared with 0.58233 for
 
 ## reproduction
 
-from the repository root with the torch extra installed:
+from the repository root, install this checkout in editable mode so the demo picks up the local encoder. if you already installed the earlier release, this replaces that installation in the current python environment.
 
 ```sh
+python -m pip install -e ".[torch]"
 python -m research.elastic_experiment --export research/results/elastic-model.json
 python -m research.elastic_experiment --mac-control --output research/results/elastic-schedule-mac-control.json
 python -m research.elastic_experiment --lr-study --updates 150 --output research/results/elastic-schedule-lr.json
