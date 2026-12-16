@@ -25,6 +25,8 @@ jobs:
       - run: python -m pip install 'torch>=2.5,<3' --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install ".[torch]"
       - run: python -m unittest discover -s tests -v
+      - run: python -m unittest research.test_elastic_schedule -v
+      - run: python -m research.elastic_demo
       - run: >-
           python examples/train_synthetic.py smoke.checkpoint.json
           --config examples/ordered-config.json --epochs-per-phase 1 --updates-per-epoch 1

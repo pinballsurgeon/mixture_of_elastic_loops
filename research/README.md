@@ -4,6 +4,8 @@ this technical report studies the transformer-backed vector model released in `m
 
 the [elastic scheduling follow-up](elastic-schedule.md) covers task-conditioned widths, rounds, connectivity, and optimizer rates. it includes a fine-tuned checkpoint and a runnable demo.
 
+the original report and artifact archive are available in the [zenodo record](https://doi.org/10.5281/zenodo.25202892). the elastic scheduling follow-up is documented here.
+
 | artifact | contents |
 |---|---|
 | [paper.pdf](paper.pdf) and [paper.md](paper.md) | technical report and source |

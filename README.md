@@ -85,6 +85,17 @@ python examples/train_synthetic.py ordered.checkpoint.json \
 
 this runs five curriculum phases for 8,000 updates. the trainer selects a checkpoint by validation nmse in the last phase and writes a json manifest with the resolved settings and held-out scores. the included run scored **0.08434** on standard inputs and **0.12030** at 1.5× state scale. both scores come from one synthetic teacher and seed. [run manifest](examples/ordered-model.json.manifest.json)
 
+## elastic execution experiment
+
+the experimental executor uses a task cue to select each loop's active width, round count, and incoming links. it slices the stored weights and skips unused updates. the three schedules cost 4,608, 6,096, and 8,736 counted multiply–accumulates per example.
+
+```sh
+python -m pip install -e ".[torch]"
+python -m research.elastic_demo
+```
+
+on three paired synthetic teachers, the elastic schedule reached mean test nmse of 0.35935 against 0.43265 for the fixed schedule at nearly the same counted compute. mixed batches ran slower on the measured cpu. the experiment uses supplied schedules and an explicit cue. [results and reproduction](research/elastic-schedule.md)
+
 ## reference
 
 - [model configuration, ranges, masks, and checkpoint format](docs/architecture.md)
